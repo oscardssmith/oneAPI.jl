@@ -597,3 +597,11 @@ loaded, warned = run_direct_submission(true)
 @test loaded && warned
 
 end
+
+@testset "inference" begin
+    # calls that dispatch at run time can't be trimmed
+    @test @inferred(oneL0.zeroinit(NTuple{3,UInt8})) === (0x00, 0x00, 0x00)
+    @inferred oneL0.zeroinit(oneL0.ze_kernel_uuid_t)
+    @inferred oneL0.properties(first(drivers()))
+    @inferred oneL0.extension_properties(first(drivers()))
+end

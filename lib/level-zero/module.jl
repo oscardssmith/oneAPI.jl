@@ -305,8 +305,8 @@ function properties(kernel::ZeKernel)
         localMemSize=Int(props.localMemSize),
         privateMemSize=Int(props.privateMemSize),
         spillMemSize=Int(props.spillMemSize),
-        kernel_uuid=Base.UUID(reinterpret(UInt128, [props.uuid.kid...])[1]),
-        module_uuid=Base.UUID(reinterpret(UInt128, [props.uuid.mid...])[1]),
+        kernel_uuid=Base.UUID(reinterpret(UInt128, props.uuid.kid)),
+        module_uuid=Base.UUID(reinterpret(UInt128, props.uuid.mid)),
         preferredGroupSize=Int(preferred_group_size_props_ref[].preferredMultiple),
         maxGroupSize=max_group_size_props_ref === nothing ? missing :
             Int(max_group_size_props_ref[].maxGroupSize)
@@ -339,5 +339,5 @@ function append_launch!(list, kernel, group_count::ZeDim, signal_event=nothing,
     group_count = ze_group_count_t(ZeDim3(group_count))
     zeCommandListAppendLaunchKernel(list, kernel, Ref(group_count),
                                     something(signal_event, C_NULL),
-                                    length(wait_events), [wait_events...])
+                                    length(wait_events), ZeEvent[wait_events...])
 end

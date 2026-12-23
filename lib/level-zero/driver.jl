@@ -83,7 +83,7 @@ function properties(drv::ZeDriver)
 
     props = props_ref[]
     return (
-        uuid=Base.UUID(reinterpret(UInt128, [props.uuid.id...])[1]),
+        uuid=Base.UUID(reinterpret(UInt128, props.uuid.id)),
         driverVersion=VersionNumber((props.driverVersion & 0xFF000000) >> 24,
                                     (props.driverVersion & 0x00FF0000) >> 16,
                                     props.driverVersion & 0x0000FFFF),
@@ -136,7 +136,7 @@ function _extension_properties(drv::ZeDriver)
 
     extensions = Dict{String,VersionNumber}()
     for prop in all_props[1:count_ref[]]
-        name = String(UInt8[prop.name[1:findfirst(isequal(0), prop.name)-1]...])
+        name = String(reinterpret(UInt8, collect(prop.name))[1:findfirst(isequal(0), prop.name)-1])
         version = unmake_version(prop.version)
         extensions[name] = version
     end

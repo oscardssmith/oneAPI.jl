@@ -65,8 +65,8 @@ function properties(dev::ZeDevice)
         timerResolution=Int(props.timerResolution),
         timestampValidBits=Int(props.timestampValidBits),
         kernelTimestampValidBits=Int(props.kernelTimestampValidBits),
-        uuid=Base.UUID(reinterpret(UInt128, [props.uuid.id...])[1]),
-        name=String(UInt8[props.name[1:findfirst(isequal(0), props.name)-1]...]),
+        uuid=Base.UUID(reinterpret(UInt128, props.uuid.id)),
+        name=String(reinterpret(UInt8, collect(props.name))[1:findfirst(isequal(0), props.name)-1]),
     )
 end
 
@@ -101,7 +101,7 @@ function module_properties(dev::ZeDevice)
         fp64flags=props.fp64flags,
         maxArgumentsSize=Int(props.maxArgumentsSize),
         printfBufferSize=Int(props.printfBufferSize),
-        nativeKernelSupported=Base.UUID(reinterpret(UInt128, [props.nativeKernelSupported.id...])[1]),
+        nativeKernelSupported=Base.UUID(reinterpret(UInt128, props.nativeKernelSupported.id)),
     )
 end
 
