@@ -653,7 +653,7 @@ function synchronize_all_streams(ctx::ZeContext, dev::Union{ZeDevice, Nothing})
             (q === nothing || q.handle == C_NULL) || oneL0.synchronize(q)
             # errors are left for the stream's task to report, as this can be a finalizer
             sq = Base.@atomic stream.sycl
-            sq === nothing || SYCL.wait_quietly(sq)
+            sq === nothing || SYCL.wait_quietly(sq::syclQueue)
         end
         # retire drained streams of dead tasks, allowing their list and queue to be
         # finalized (the finalizers synchronize once more before destroying, in case
@@ -741,7 +741,7 @@ function wait_mkl(s::oneStream; blocking::Bool=false, foreign::Bool=true)
     blocking ? oneL0.synchronize(q) : oneL0.nonblocking_synchronize(q)
     sq = Base.@atomic s.sycl
     sq === nothing && return err
-    return something(err, SYCL.wait_errors(sq), Some(nothing))
+    return something(err, SYCL.wait_errors(sq::syclQueue), Some(nothing))
 end
 
 function oneL0.synchronize(; blocking::Bool=false)
@@ -834,19 +834,19 @@ export sycl_platform, sycl_device, sycl_context, sycl_queue
 function sycl_platform(drv=driver())
     get!(task_local_storage(), (:SYCLPlatform, drv)) do
         syclPlatform(drv)
-    end
+    end::syclPlatform
 end
 
 function sycl_device(dev=device())
     get!(task_local_storage(), (:SYCLDevice, dev)) do
         syclDevice(sycl_platform(), dev)
-    end
+    end::syclDevice
 end
 
 function sycl_context(ctx=context(), dev=device())
     get!(task_local_storage(), (:SYCLContext, dev)) do
         syclContext([sycl_device(dev)], ctx)
-    end
+    end::syclContext
 end
 
 # Hands out the task's SYCL queue (wrapping the stream's companion command queue) for
@@ -885,6 +885,7 @@ function sycl_queue(queue)
                       stream_queue(s))
         Base.@atomic s.sycl = q
     else
+        q = q::syclQueue
         err = SYCL.check_errors(q)
         err === nothing || throw(err)
     end
