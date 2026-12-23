@@ -225,6 +225,9 @@ end
     @test !isempty(FFTm.deferred_descriptors)
     @test all(desc -> desc.queue.ze_queue.handle != C_NULL, FFTm.deferred_descriptors)
     FFTm.flush_deferred_dft_releases()
+    # a captured variable that is reassigned is boxed, and calls on it can't be trimmed
+    @test !any(T -> T === Core.Box,
+               only(code_typed(FFTm.flush_deferred_dft_releases, ())).first.ssavaluetypes)
 end
 
 @testset "descriptor workspace accounting" begin
